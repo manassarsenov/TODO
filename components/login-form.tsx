@@ -106,13 +106,13 @@ export default function LoginPage() {
               disabled={isLoading}
               className="w-full bg-amber-300 hover:bg-amber-400 text-teal-950 font-semibold py-2 rounded-lg transition"
             >
-              {isLoading ? 'Kirilmoqda…' : 'Kirish'}
+              {isLoading ? 'Kirilmoqdaâ€¦' : 'Kirish'}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
-              Hisobingiz yo‘qmi?{' '}
+              Hisobingiz yoâ€˜qmi?{' '}
               <Link href="/auth/sign-up" className="font-semibold text-teal-800 hover:text-teal-950">
-                Ro‘yxatdan o‘tish
+                Roâ€˜yxatdan oâ€˜tish
               </Link>
             </div>
           </form>
