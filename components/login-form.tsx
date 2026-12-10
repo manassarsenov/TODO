@@ -1,4 +1,6 @@
 'use client'
+import { descriptions } from '@/lib/locale'
+import { useLanguage } from '@/components/language'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,6 +11,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 
 export default function LoginPage() {
+  const { lang, tr } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -30,7 +33,7 @@ export default function LoginPage() {
 
     try {
       if (!supabaseReady) {
-        setError('Supabase is not configured. Please check environment variables.')
+        setError(tr("Xizmat vaqtincha sozlanmagan", "Supabase is not configured. Please check environment variables.", "Сервис временно не настроен"))
         setIsLoading(false)
         return
       }
@@ -45,30 +48,35 @@ export default function LoginPage() {
       })
       
       if (signInError) {
-        setError(signInError.message)
+        setError(signInError.code === 'invalid_credentials'
+          ? tr('Email yoki parol noto‘g‘ri.', 'Incorrect email or password.', 'Неверная почта или пароль.')
+          : signInError.code === 'email_not_confirmed'
+          ? tr('Email manzilingizni tasdiqlang.', 'Please confirm your email.', 'Подтвердите адрес почты.')
+          : tr('Kirish amalga oshmadi. Qayta urinib ko‘ring.', 'Could not sign in. Please try again.', 'Не удалось войти. Попробуйте ещё раз.'))
         setIsLoading(false)
         return
       }
 
       router.push('/dashboard')
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An error occurred'
+      const message = err instanceof Error ? err.message : tr("Xatolik yuz berdi", "An error occurred", "Произошла ошибка")
       setError(message)
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#cbf3e7] p-4">
+    <div className="entry">
+      <section className="intro"><img src="/todo-calendar.png" width="52" height="52" alt=""/><h1>{tr("Haftalik reja","Weekly planner","План на неделю")}</h1><p>{descriptions[lang]}</p></section>
       <Card className="w-full max-w-md rounded-3xl border-0 bg-[#fffdf8] p-2 shadow-sm">
         <CardHeader className="space-y-2">
-          <CardTitle className="text-3xl font-bold text-center">Haftalik reja</CardTitle>
-          <CardDescription className="text-center">Rejangizni ochish uchun tizimga kiring</CardDescription>
+          <CardTitle className="text-3xl font-bold text-center">{tr("Kirish","Sign in","Вход")}</CardTitle>
+          <CardDescription className="text-center">{tr("Rejangizni ochish uchun tizimga kiring", "Sign in to open your planner", "Войдите, чтобы открыть план")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+              <Label htmlFor="email" className="text-sm font-medium">{tr("Email", "Email", "Электронная почта")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -82,7 +90,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium">Parol</Label>
+              <Label htmlFor="password" className="text-sm font-medium">{tr("Parol", "Password", "Пароль")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -106,13 +114,13 @@ export default function LoginPage() {
               disabled={isLoading}
               className="w-full bg-amber-300 hover:bg-amber-400 text-teal-950 font-semibold py-2 rounded-lg transition"
             >
-              {isLoading ? 'Kirilmoqda…' : 'Kirish'}
+              {isLoading ? tr("Kirilmoqda…", "Signing in…", "Вход…") : tr("Kirish", "Sign in", "Войти")}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
-              Hisobingiz yo‘qmi?{' '}
+              {tr("Hisobingiz yo‘qmi?", "New here?", "Нет аккаунта?")}{' '}
               <Link href="/auth/sign-up" className="font-semibold text-teal-800 hover:text-teal-950">
-                Ro‘yxatdan o‘tish
+                {tr("Ro‘yxatdan o‘tish", "Sign up", "Зарегистрироваться")}
               </Link>
             </div>
           </form>

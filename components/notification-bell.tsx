@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage } from '@/components/language'
 
 import { useState } from 'react'
 import { Bell } from 'lucide-react'
@@ -16,6 +17,7 @@ interface NotificationBellProps {
 }
 
 export default function NotificationBell({ todos }: NotificationBellProps) {
+  const { lang, tr } = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
 
   const getUpcomingTodos = () => {
@@ -43,13 +45,13 @@ export default function NotificationBell({ todos }: NotificationBellProps) {
     const today = new Date()
     today.setHours(0, 0, 0, 0)
 
-    if (date.getTime() === today.getTime()) return 'Today'
+    if (date.getTime() === today.getTime()) return tr("Bugun", "Today", "Сегодня")
 
     const tomorrow = new Date(today)
     tomorrow.setDate(tomorrow.getDate() + 1)
-    if (date.getTime() === tomorrow.getTime()) return 'Tomorrow'
+    if (date.getTime() === tomorrow.getTime()) return tr("Ertaga", "Tomorrow", "Завтра")
 
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    return date.toLocaleDateString(lang, { month: 'short', day: 'numeric' })
   }
 
   return (
@@ -59,7 +61,7 @@ export default function NotificationBell({ todos }: NotificationBellProps) {
         variant="outline"
         className="gap-2 relative text-blue-700 hover:text-blue-800"
       >
-        <Bell className={`w-4 h-4 ${upcomingTodos.length > 0 ? 'animate-bounce text-red-600' : ''}`} />
+        <Bell aria-label={tr("Eslatmalar","Reminders","Напоминания")} className={`w-4 h-4 ${upcomingTodos.length > 0 ? 'animate-bounce text-red-600' : ''}`} />
         {upcomingTodos.length > 0 && (
           <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
             {upcomingTodos.length > 9 ? '9+' : upcomingTodos.length}
@@ -71,8 +73,8 @@ export default function NotificationBell({ todos }: NotificationBellProps) {
       {isOpen && (
         <div className="absolute right-0 mt-2 w-80 max-h-96 bg-white rounded-lg shadow-2xl border border-gray-200 z-50 overflow-hidden">
           <div className="bg-gradient-to-r from-red-600 to-orange-600 text-white p-4 flex items-center gap-2">
-            <Bell className="w-5 h-5 animate-bounce" />
-            <h3 className="font-bold text-lg">Next 5 Days</h3>
+            <Bell aria-label={tr("Eslatmalar","Reminders","Напоминания")} className="w-5 h-5 animate-bounce" />
+            <h3 className="font-bold text-lg">{tr("Keyingi 5 kun", "Next 5 Days", "Ближайшие 5 дней")}</h3>
             {upcomingTodos.length > 0 && (
               <span className="ml-auto bg-white text-red-600 text-xs font-bold px-2.5 py-1 rounded-full">
                 {upcomingTodos.length}
@@ -84,8 +86,8 @@ export default function NotificationBell({ todos }: NotificationBellProps) {
             {upcomingTodos.length === 0 ? (
               <div className="p-6 text-center">
                 <div className="text-3xl mb-2">✓</div>
-                <p className="text-sm text-gray-600">No upcoming tasks</p>
-                <p className="text-xs text-gray-400 mt-1">You&apos;re all caught up!</p>
+                <p className="text-sm text-gray-600">{tr("Yaqin kunlarda vazifalar yo‘q", "No upcoming tasks", "Ближайших задач нет")}</p>
+                <p className="text-xs text-gray-400 mt-1">{tr("Barchasi bajarildi!", "You're all caught up!", "Всё выполнено!")}</p>
               </div>
             ) : (
               <div className="p-3 space-y-2">

@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage } from '@/components/language'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,6 +10,7 @@ import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
 
 export default function SignUpPage() {
+  const { lang, tr } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -29,17 +31,17 @@ export default function SignUpPage() {
     setError(null)
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match')
+      setError(tr("Parollar mos kelmadi", "Passwords do not match", "Пароли не совпадают"))
       return
     }
 
     if (password.length < 6) {
-      setError('Password must be at least 6 characters')
+      setError(tr("Parol kamida 6 belgidan iborat bo‘lsin", "Password must be at least 6 characters", "Пароль должен содержать не менее 6 символов"))
       return
     }
 
     if (!supabaseReady) {
-      setError('Supabase is not configured. Please check environment variables.')
+      setError(tr("Xizmat vaqtincha sozlanmagan", "Supabase is not configured. Please check environment variables.", "Сервис временно не настроен"))
       return
     }
 
@@ -67,23 +69,23 @@ export default function SignUpPage() {
 
       router.push('/auth/sign-up-success')
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An error occurred'
+      const message = err instanceof Error ? err.message : tr("Xatolik yuz berdi", "An error occurred", "Произошла ошибка")
       setError(message)
       setIsLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 to-stone-100 p-4">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="space-y-2">
-          <CardTitle className="text-3xl font-bold text-center">Create Account</CardTitle>
-          <CardDescription className="text-center">Join our todo app today</CardDescription>
+          <CardTitle className="text-3xl font-bold text-center">{tr("Hisob yaratish", "Create Account", "Создать аккаунт")}</CardTitle>
+          <CardDescription className="text-center">{tr("Rejalashtirishni boshlang", "Join our todo app today", "Начните планировать неделю")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignUp} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+              <Label htmlFor="email" className="text-sm font-medium">{tr("Email", "Email", "Электронная почта")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -97,11 +99,11 @@ export default function SignUpPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+              <Label htmlFor="password" className="text-sm font-medium">{tr("Parol", "Password", "Пароль")}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="At least 6 characters"
+                placeholder={tr("Kamida 6 ta belgi", "At least 6 characters", "Не менее 6 символов")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -111,11 +113,11 @@ export default function SignUpPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirm-password" className="text-sm font-medium">Confirm Password</Label>
+              <Label htmlFor="confirm-password" className="text-sm font-medium">{tr("Parolni takrorlang", "Confirm Password", "Подтвердите пароль")}</Label>
               <Input
                 id="confirm-password"
                 type="password"
-                placeholder="Confirm your password"
+                placeholder={tr("Parolni qayta kiriting", "Confirm your password", "Введите пароль ещё раз")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
@@ -133,15 +135,15 @@ export default function SignUpPage() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition"
+              className="w-full bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2 rounded-lg transition"
             >
-              {isLoading ? 'Creating account...' : 'Sign up'}
+              {isLoading ? tr("Hisob yaratilmoqda…", "Creating account...", "Создаём аккаунт…") : tr("Ro‘yxatdan o‘tish", "Sign up", "Зарегистрироваться")}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
-              Already have an account?{' '}
-              <Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                Sign in
+              {tr("Hisobingiz bormi?", "Already have an account?", "Уже есть аккаунт?")}{' '}
+              <Link href="/" className="font-semibold text-teal-800 hover:text-teal-900">
+                {tr("Kirish", "Sign in", "Войти")}
               </Link>
             </div>
           </form>

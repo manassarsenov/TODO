@@ -11,6 +11,13 @@ export async function proxy(request: NextRequest) {
       return NextResponse.json({ error: 'JSON required' }, { status: 415 })
     }
   }
+  const lang = request.nextUrl.searchParams.get('lang')
+  if (lang === 'uz' || lang === 'en' || lang === 'ru') {
+    request.cookies.set('language', lang)
+    const response = await updateSession(request)
+    response.cookies.set('language', lang, { path: '/', sameSite: 'lax', maxAge: 31536000 })
+    return response
+  }
   return await updateSession(request)
 }
 

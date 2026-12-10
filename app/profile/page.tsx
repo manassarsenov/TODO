@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage } from '@/components/language'
 
 import { useState, useEffect } from 'react'
 import { User } from '@supabase/supabase-js'
@@ -12,6 +13,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
 export default function ProfilePage() {
+  const { lang, tr } = useLanguage()
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [currentPassword, setCurrentPassword] = useState('')
@@ -47,22 +49,22 @@ export default function ProfilePage() {
     setSuccess(null)
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setError('All fields are required')
+      setError(tr("Barcha maydonlarni to‘ldiring", "All fields are required", "Заполните все поля"))
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setError('New passwords do not match')
+      setError(tr("Yangi parollar mos kelmadi", "New passwords do not match", "Новые пароли не совпадают"))
       return
     }
 
     if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters')
+      setError(tr("Parol kamida 6 belgidan iborat bo‘lsin", "Password must be at least 6 characters", "Пароль должен содержать не менее 6 символов"))
       return
     }
 
     if (currentPassword === newPassword) {
-      setError('New password must be different from current password')
+      setError(tr("Boshqa parol tanlang", "New password must be different from current password", "Новый пароль должен отличаться от текущего"))
       return
     }
 
@@ -79,14 +81,14 @@ export default function ProfilePage() {
       if (updateError) {
         setError(updateError.message)
       } else {
-        setSuccess('Password changed successfully!')
+        setSuccess(tr("Parol yangilandi", "Password changed successfully!", "Пароль изменён"))
         setCurrentPassword('')
         setNewPassword('')
         setConfirmPassword('')
         setIsChangingPassword(false)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      setError(err instanceof Error ? err.message : tr("Xatolik yuz berdi", "An error occurred", "Произошла ошибка"))
     } finally {
       setLoading(false)
     }
@@ -95,7 +97,7 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="text-gray-500">Loading...</p>
+        <p className="text-gray-500">{tr("Yuklanmoqda…", "Loading…", "Загрузка…")}</p>
       </div>
     )
   }
@@ -103,16 +105,16 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600 border-b border-blue-700 shadow-lg">
+      <header className="bg-gradient-to-r from-teal-800 to-emerald-800 border-b border-teal-900 shadow-lg">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/dashboard">
-              <Button variant="ghost" size="sm" className="text-white hover:bg-blue-700">
+              <Button variant="ghost" size="sm" className="text-white hover:bg-teal-900">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
+                {tr("Ortga", "Back", "Назад")}
               </Button>
             </Link>
-            <h1 className="text-2xl md:text-3xl font-bold text-white">Profile</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-white">{tr("Profil", "Profile", "Профиль")}</h1>
           </div>
         </div>
       </header>
@@ -122,21 +124,21 @@ export default function ProfilePage() {
           {/* Account Information */}
           <Card className="shadow-lg border border-gray-100">
             <CardHeader>
-              <CardTitle className="text-xl md:text-2xl">Account Information</CardTitle>
-              <CardDescription>Your account details</CardDescription>
+              <CardTitle className="text-xl md:text-2xl">{tr("Hisob ma’lumotlari", "Account Information", "Данные аккаунта")}</CardTitle>
+              <CardDescription>{tr("Hisobingiz haqida", "Your account details", "Сведения о вашем аккаунте")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label className="text-sm font-medium">Email</Label>
+                <Label className="text-sm font-medium">{tr("Email", "Email", "Электронная почта")}</Label>
                 <div className="mt-1 p-3 bg-gray-50 rounded-lg border border-gray-200">
                   <p className="text-gray-900">{user.email}</p>
                 </div>
               </div>
               <div>
-                <Label className="text-sm font-medium">Account Created</Label>
+                <Label className="text-sm font-medium">{tr("Hisob ochilgan sana", "Account Created", "Дата регистрации")}</Label>
                 <div className="mt-1 p-3 bg-gray-50 rounded-lg border border-gray-200">
                   <p className="text-gray-900">
-                    {new Date(user.created_at).toLocaleDateString('en-US', {
+                    {new Date(user.created_at).toLocaleDateString(lang, {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
@@ -150,27 +152,27 @@ export default function ProfilePage() {
           {/* Change Password */}
           <Card className="shadow-lg border border-gray-100">
             <CardHeader>
-              <CardTitle className="text-xl md:text-2xl">Security</CardTitle>
-              <CardDescription>Manage your password</CardDescription>
+              <CardTitle className="text-xl md:text-2xl">{tr("Xavfsizlik", "Security", "Безопасность")}</CardTitle>
+              <CardDescription>{tr("Parol sozlamalari", "Manage your password", "Управление паролем")}</CardDescription>
             </CardHeader>
             <CardContent>
               {!isChangingPassword ? (
                 <Button
                   onClick={() => setIsChangingPassword(true)}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2"
+                  className="w-full bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2"
                 >
-                  Change Password
+                  {tr("Parolni almashtirish", "Change Password", "Сменить пароль")}
                 </Button>
               ) : (
                 <form onSubmit={handleChangePassword} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="current-password" className="text-sm font-medium">
-                      Current Password
+                      {tr("Joriy parol", "Current Password", "Текущий пароль")}
                     </Label>
                     <Input
                       id="current-password"
                       type="password"
-                      placeholder="Enter current password"
+                      placeholder={tr("Joriy parolni kiriting", "Enter current password", "Введите текущий пароль")}
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       disabled={loading}
@@ -180,12 +182,12 @@ export default function ProfilePage() {
 
                   <div className="space-y-2">
                     <Label htmlFor="new-password" className="text-sm font-medium">
-                      New Password
+                      {tr("Yangi parol", "New Password", "Новый пароль")}
                     </Label>
                     <Input
                       id="new-password"
                       type="password"
-                      placeholder="Enter new password (min. 6 characters)"
+                      placeholder={tr("Yangi parol (kamida 6 belgi)", "Enter new password (min. 6 characters)", "Новый пароль (от 6 символов)")}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       disabled={loading}
@@ -195,12 +197,12 @@ export default function ProfilePage() {
 
                   <div className="space-y-2">
                     <Label htmlFor="confirm-password" className="text-sm font-medium">
-                      Confirm New Password
+                      {tr("Yangi parolni takrorlang", "Confirm New Password", "Подтвердите новый пароль")}
                     </Label>
                     <Input
                       id="confirm-password"
                       type="password"
-                      placeholder="Confirm new password"
+                      placeholder={tr("Yangi parolni qayta kiriting", "Confirm new password", "Повторите новый пароль")}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       disabled={loading}
@@ -224,9 +226,9 @@ export default function ProfilePage() {
                     <Button
                       type="submit"
                       disabled={loading}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                      className="flex-1 bg-teal-800 hover:bg-teal-900 text-white font-semibold"
                     >
-                      {loading ? 'Updating...' : 'Update Password'}
+                      {loading ? tr("Yangilanmoqda…", "Updating...", "Обновление…") : tr("Parolni yangilash", "Update Password", "Обновить пароль")}
                     </Button>
                     <Button
                       type="button"
@@ -242,7 +244,7 @@ export default function ProfilePage() {
                       className="flex-1"
                       disabled={loading}
                     >
-                      Cancel
+                      {tr("Bekor qilish", "Cancel", "Отмена")}
                     </Button>
                   </div>
                 </form>
