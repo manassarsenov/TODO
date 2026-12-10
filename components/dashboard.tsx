@@ -1,174 +1,65 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { User } from '@supabase/supabase-js'
-import Calendar from '@/components/calendar'
-import TodoList from '@/components/todo-list'
-import { Button } from '@/components/ui/button'
-import { createClient } from '@/lib/supabase/client'
-import { LogOut, Settings } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { addDays, addWeeks, format, startOfWeek } from 'date-fns'
+import { CalendarCheck, Check, ChevronLeft, ChevronRight, LogOut, Plus, UserRound } from 'lucide-react'
 import Link from 'next/link'
-import NotificationBell from '@/components/notification-bell'
+import { createClient } from '@/lib/supabase/client'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import NotificationBell from './notification-bell'
+import './planner.css'
 
-interface Todo {
-  id: string
-  title: string
-  description?: string | null
-  due_date?: string
-  completed: boolean
-  created_at: string
-  updated_at: string
-}
+const months = 'Yanvar Fevral Mart Aprel May Iyun Iyul Avgust Sentabr Oktabr Noyabr Dekabr'.split(' ')
+const weekdays = 'Dushanba Seshanba Chorshanba Payshanba Juma Shanba Yakshanba'.split(' ')
+const key = (day: Date) => format(day, 'yyyy-MM-dd')
+type Task = { id: string; title: string; description: string | null; due_date: string | null; completed: boolean }
 
-export default function Dashboard({ user }: { user: User }) {
-  const [todos, setTodos] = useState<Todo[]>([])
+export default function Dashboard() {
+  const [day, select] = useState(new Date())
+  const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date())
-  const [calendarWidth, setCalendarWidth] = useState(50)
-  const supabase = createClient()
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault()
-    const startX = e.clientX
-    const startWidth = calendarWidth
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      const container = document.querySelector('[data-resize-container]')
-      if (!container) return
-
-      const deltaX = moveEvent.clientX - startX
-      const containerWidth = container.clientWidth
-      const newWidth = startWidth + (deltaX / containerWidth) * 100
-
-      // Clamp between 30% and 70%
-      if (newWidth >= 30 && newWidth <= 70) {
-        setCalendarWidth(newWidth)
-      }
-    }
-
-    const handleMouseUp = () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseup', handleMouseUp)
-    }
-
-    document.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('mouseup', handleMouseUp)
-  }
-
-  // Fetch todos
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [editor, edit] = useState<Task | 'new' | null>(null)
+  const start = startOfWeek(day, {weekStartsOn: 1})
+  const week = weekdays.map((_, i) => addDays(start, i))
   useEffect(() => {
-    const fetchTodos = async () => {
-      try {
-        const response = await fetch('/api/todos')
-        if (response.ok) {
-          const data = await response.json()
-          setTodos(data)
-        }
-      } catch (error) {
-        console.error('Error fetching todos:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchTodos()
+    fetch('/api/todos').then(async r => {
+      if (!r.ok) throw Error()
+      setTasks(await r.json())
+    }).catch(() => setError('Vazifalarni yuklab bo‘lmadi.')).finally(() => setLoading(false))
   }, [])
-
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    window.location.href = '/'
+  async function change(method: string, id?: string, fields?: object) {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const r = await fetch('/api/todos' + (id ? '/' + id : ''), { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(fields) })
+      if (!r.ok) throw Error()
+      const saved = await r.json()
+      setTasks(list => method === 'POST' ? [...list,saved] : method === 'DELETE' ? list.filter(t => t.id !== id) : list.map(t => t.id === id ? saved : t))
+      edit(null)
+    } catch { setError('O‘zgarish saqlanmadi. Qayta urinib ko‘ring.') }
+    finally { setBusy(false) }
   }
-
-  // Get todos for selected date
-  const getSelectedDateTodos = () => {
-    const dateStr = selectedDate.toISOString().split('T')[0]
-    return todos.filter((todo) => todo.due_date === dateStr)
-  }
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-blue-600 to-indigo-600 border-b border-blue-700 shadow-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6 flex items-center justify-between">
-          <div className="flex-1">
-            <h1 className="text-2xl md:text-3xl font-bold text-white">My Tasks</h1>
-            <p className="text-blue-100 text-xs md:text-sm mt-1 truncate">{user.email}</p>
-          </div>
-          <div className="flex gap-2 items-center">
-            <NotificationBell todos={todos} />
-            <Link href="/profile">
-              <Button
-                variant="outline"
-                className="gap-1 md:gap-2 text-blue-700 hover:text-blue-800 text-sm md:text-base"
-              >
-                <Settings className="w-4 h-4" />
-                <span className="hidden sm:inline">Profile</span>
-              </Button>
-            </Link>
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              className="gap-1 md:gap-2 text-blue-700 hover:text-blue-800 text-sm md:text-base"
-            >
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Logout</span>
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="w-full py-8 h-[calc(100vh-200px)]" data-resize-container>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col lg:flex-row gap-0">
-          {/* Calendar - Resizable on desktop */}
-          <div className="hidden lg:flex lg:flex-col" style={{ width: `${calendarWidth}%` }}>
-            <Calendar
-              todos={todos}
-              selectedDate={selectedDate}
-              onDateSelect={setSelectedDate}
-            />
-          </div>
-
-          {/* Resizer Handle - Desktop only */}
-          <div
-            onMouseDown={handleMouseDown}
-            className="hidden lg:flex w-1 bg-gradient-to-b from-transparent via-blue-300 to-transparent hover:via-blue-500 cursor-col-resize transition-colors group"
-            title="Drag to resize"
-          />
-
-          {/* Todo List - Resizable on desktop */}
-          <div className="w-full lg:flex-1 lg:overflow-auto" style={{ width: `${100 - calendarWidth}%` }}>
-            <div className="px-0 lg:px-6">
-              <TodoList
-                todos={getSelectedDateTodos()}
-                allTodos={todos}
-                setTodos={setTodos}
-                selectedDate={selectedDate}
-                loading={loading}
-              />
-            </div>
-          </div>
-
-          {/* Mobile: Calendar shown full width then todo list */}
-          <div className="lg:hidden w-full space-y-6">
-            <div>
-              <Calendar
-                todos={todos}
-                selectedDate={selectedDate}
-                onDateSelect={setSelectedDate}
-              />
-            </div>
-            <div>
-              <TodoList
-                todos={getSelectedDateTodos()}
-                allTodos={todos}
-                setTodos={setTodos}
-                selectedDate={selectedDate}
-                loading={loading}
-              />
-            </div>
-          </div>
-        </div>
-      </main>
+  function card(t: Task) {
+    return <div key={t.id} className={'task-card tone-' + (t.id.charCodeAt(0) % 4)}>
+      <button disabled={busy} className="tick" aria-label={t.title + ' holati'} aria-pressed={t.completed} onClick={() => change('PATCH', t.id, {completed: !t.completed})}>{t.completed && <Check size={13}/>}</button>
+      <button className={t.completed ? 'done' : ''} onClick={() => edit(t)}>{t.title}</button>
     </div>
-  )
+  }
+  const selected = editor && editor !== 'new' ? editor : null
+  return <main className="planner"><section className="sheet">
+    <header><h1><CalendarCheck/> Haftalik reja</h1><div className="period"><button aria-label="Oldingi hafta" onClick={() => select(addWeeks(day,-1))}><ChevronLeft/></button><strong>{months[day.getMonth()]} {day.getFullYear()}</strong><button aria-label="Keyingi hafta" onClick={() => select(addWeeks(day,1))}><ChevronRight/></button></div><button className="gold" onClick={() => edit('new')}><Plus/> Vazifa</button></header>
+    <div className="board"><aside>{months.map((m,i) => <button key={m} aria-pressed={i===day.getMonth()} onClick={() => select(new Date(day.getFullYear(),i,1))}>{m}</button>)}</aside>
+    <div className="week">{week.map((d,i) => <section key={key(d)} className={key(day)===key(d)?'chosen':''}><button className="date" onClick={() => select(d)} aria-pressed={key(day)===key(d)}><b>{d.getDate()}</b><span>{months[d.getMonth()]}</span><small>{weekdays[i]}</small></button><div className="cards">{tasks.filter(t=>t.due_date===key(d)).map(card)}</div></section>)}</div></div>
+    <div className="mobile-list"><h2>{weekdays[(day.getDay()+6)%7]}, {day.getDate()} {months[day.getMonth()]}</h2>{tasks.filter(t=>t.due_date===key(day)).map(card)}{!loading && !tasks.some(t=>t.due_date===key(day)) && <p>Bu kun uchun vazifa yo‘q.</p>}</div>
+    {tasks.some(t=>!t.due_date) && <details><summary>Sanasiz vazifalar</summary>{tasks.filter(t=>!t.due_date).map(card)}</details>}
+    {loading && <p>Yuklanmoqda…</p>}{error && !editor && <p role="alert">{error}</p>}
+    <footer><button onClick={()=>select(new Date())}>Bugun</button><NotificationBell todos={tasks.map(t=>({...t,due_date:t.due_date ?? undefined}))}/><Link aria-label="Profil" href="/profile"><UserRound size={19}/></Link><button aria-label="Chiqish" onClick={async()=>{await createClient().auth.signOut(); location.assign('/')}}><LogOut size={19}/></button></footer>
+    <Dialog open={!!editor} onOpenChange={open=>{if(!open && !busy) edit(null)}}><DialogContent><DialogTitle>{selected?'Vazifani tahrirlash':'Yangi vazifa'}</DialogTitle><DialogDescription>Vazifa nomi va sanasini kiriting.</DialogDescription>
+    <form className="task-form" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);change(selected?'PATCH':'POST',selected?.id,{title:data.get('title'),description:data.get('description') || null,due_date:data.get('date') || null})}}>
+    <label>Nomi<input autoFocus required name="title" maxLength={300} defaultValue={selected?.title}/></label><label>Sana<input type="date" name="date" defaultValue={selected ? selected.due_date ?? '' : key(day)}/></label><label>Izoh<textarea name="description" maxLength={8000} defaultValue={selected?.description ?? ''}/></label>
+    {error && <p role="alert">{error}</p>}<button disabled={busy} className="gold">Saqlash</button>{selected && <button type="button" disabled={busy} onClick={()=>change('DELETE',selected.id)}>O‘chirish</button>}</form></DialogContent></Dialog>
+  </section></main>
 }

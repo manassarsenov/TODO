@@ -11,5 +11,6 @@ export default async function DashboardPage() {
     redirect('/')
   }
 
-  return <Dashboard user={user} />
+  return <Dashboard />
 }
+

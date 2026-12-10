@@ -1,6 +1,14 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextRequest, NextResponse } from 'next/server'
 
+import { z } from 'zod'
+
+const todoCreate = z.object({
+  title: z.string().trim().min(1).max(300),
+  description: z.string().max(8000).nullish(),
+  due_date: z.string().date().nullish(),
+}).strict()
+
 // GET all todos for the user
 export async function GET(request: NextRequest) {
   const supabase = await createClient()
@@ -18,7 +26,7 @@ export async function GET(request: NextRequest) {
     .order('due_date', { ascending: true })
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Database request failed' }, { status: 500 })
   }
 
   return NextResponse.json(data)
@@ -34,12 +42,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const body = await request.json()
-  const { title, description, due_date } = body
-
-  if (!title) {
-    return NextResponse.json({ error: 'Title is required' }, { status: 400 })
-  }
+  const parsed = todoCreate.safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid task' }, { status: 400 })
+  const { title, description, due_date } = parsed.data
 
   const { data, error } = await supabase
     .from('todos')
@@ -52,7 +57,7 @@ export async function POST(request: NextRequest) {
     .select()
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Database request failed' }, { status: 500 })
   }
 
   return NextResponse.json(data[0], { status: 201 })

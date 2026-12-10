@@ -4,8 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
 const todoPatch = z.object({
-  title: z.string().trim().min(1).optional(),
-  description: z.string().nullable().optional(),
+  title: z.string().trim().min(1).max(300).optional(),
+  description: z.string().max(8000).nullable().optional(),
   due_date: z.string().date().nullable().optional(),
   completed: z.boolean().optional(),
 }).strict().refine(value => Object.keys(value).length > 0)
@@ -37,7 +37,7 @@ export async function PATCH(
     .select()
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Database request failed' }, { status: 500 })
   }
 
   if (!data || data.length === 0) {
@@ -69,7 +69,7 @@ export async function DELETE(
     .eq('user_id', user.id)
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Database request failed' }, { status: 500 })
   }
 
   return NextResponse.json({ success: true })

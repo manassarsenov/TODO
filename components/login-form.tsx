@@ -59,11 +59,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <Card className="w-full max-w-md shadow-xl">
+    <div className="min-h-screen flex items-center justify-center bg-[#cbf3e7] p-4">
+      <Card className="w-full max-w-md rounded-3xl border-0 bg-[#fffdf8] p-2 shadow-sm">
         <CardHeader className="space-y-2">
-          <CardTitle className="text-3xl font-bold text-center">Todo App</CardTitle>
-          <CardDescription className="text-center">Sign in to your account</CardDescription>
+          <CardTitle className="text-3xl font-bold text-center">Haftalik reja</CardTitle>
+          <CardDescription className="text-center">Rejangizni ochish uchun tizimga kiring</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
@@ -82,7 +82,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+              <Label htmlFor="password" className="text-sm font-medium">Parol</Label>
               <Input
                 id="password"
                 type="password"
@@ -104,15 +104,15 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition"
+              className="w-full bg-amber-300 hover:bg-amber-400 text-teal-950 font-semibold py-2 rounded-lg transition"
             >
-              {isLoading ? 'Signing in...' : 'Sign in'}
+              {isLoading ? 'Kirilmoqda…' : 'Kirish'}
             </Button>
 
             <div className="text-center text-sm text-gray-600">
-              Don&apos;t have an account?{' '}
-              <Link href="/auth/sign-up" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                Sign up
+              Hisobingiz yo‘qmi?{' '}
+              <Link href="/auth/sign-up" className="font-semibold text-teal-800 hover:text-teal-950">
+                Ro‘yxatdan o‘tish
               </Link>
             </div>
           </form>

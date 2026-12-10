@@ -1,7 +1,16 @@
 import { updateSession } from '@/lib/supabase/proxy'
-import { type NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith('/api/') && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    const origin = request.headers.get('origin')
+    if ((origin && origin !== request.nextUrl.origin) || request.headers.get('sec-fetch-site') === 'cross-site') {
+      return NextResponse.json({ error: 'Origin not allowed' }, { status: 403 })
+    }
+    if (request.method !== 'DELETE' && request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+      return NextResponse.json({ error: 'JSON required' }, { status: 415 })
+    }
+  }
   return await updateSession(request)
 }
 

@@ -6,24 +6,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Todo App',
   description: 'A beautiful todo app with calendar view and notifications',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  icons: { icon: '/todo-calendar.png', apple: '/todo-calendar.png' },
 }
 
 export default function RootLayout({
