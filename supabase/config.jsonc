@@ -1,7 +1,11 @@
 {
   "project_id": "todo-app",
   "auth": {
-    "site_url": "https://todo-app-five-sigma-96.vercel.app",
-    "additional_redirect_urls": ["https://todo-app-five-sigma-96.vercel.app/auth/callback", "http://localhost:3000/auth/callback"]
+    "site_url": "https://mycalendartodo.vercel.app",
+    "additional_redirect_urls": [
+      "https://mycalendartodo.vercel.app/auth/callback",
+      "https://todo-app-five-sigma-96.vercel.app/auth/callback",
+      "http://localhost:3000/auth/callback"
+    ]
   }
 }
