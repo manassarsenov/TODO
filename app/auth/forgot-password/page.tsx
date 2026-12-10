@@ -17,7 +17,7 @@ export default function ForgotPassword() {
     setStatus('sending')
     try {
       const { error } = await createClient().auth.resetPasswordForEmail(email, {
-        redirectTo: new URL('/auth/reset-password', location.origin).href,
+        redirectTo: new URL('/auth/recover', location.origin).href,
       })
       if (error) throw error
       setStatus('sent')
