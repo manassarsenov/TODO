@@ -349,13 +349,10 @@
 }
 
 @media (max-width: 900px) {
-  .planner-header .language-name,
-  .planner-header .language-picker svg,
   .weekday-long {
     display: none;
   }
 
-  .planner-header .language-code,
   .weekday-short {
     display: inline;
   }
@@ -375,10 +372,6 @@
   .planner-actions {
     justify-content: flex-start;
     gap: 2px;
-  }
-
-  .planner-header .language-picker a {
-    padding-inline: 6px;
   }
 
   .today-button {
@@ -445,5 +438,15 @@
 
   .mobile-list .task-card button:last-child {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  .planner-header .language-name {
+    display: none;
+  }
+
+  .planner-header .language-code {
+    display: inline;
   }
 }

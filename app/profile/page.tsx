@@ -73,13 +73,15 @@ export default function ProfilePage() {
     try {
       const supabase = createClient()
       
-      // Update password
       const { error: updateError } = await supabase.auth.updateUser({
+        current_password: currentPassword,
         password: newPassword,
       })
 
       if (updateError) {
-        setError(updateError.message)
+        setError(updateError.code === 'reauthentication_not_valid' || updateError.code === 'invalid_credentials'
+          ? tr('Joriy parol noto‘g‘ri.', 'Incorrect current password.', 'Неверный текущий пароль.')
+          : updateError.message)
       } else {
         setSuccess(tr("Parol yangilandi", "Password changed successfully!", "Пароль изменён"))
         setCurrentPassword('')
@@ -156,9 +158,12 @@ export default function ProfilePage() {
               <CardDescription>{tr("Parol sozlamalari", "Manage your password", "Управление паролем")}</CardDescription>
             </CardHeader>
             <CardContent>
+              {success && (
+                <p role="status" className="mb-4 rounded bg-green-50 px-4 py-3 text-green-800">{success}</p>
+              )}
               {!isChangingPassword ? (
                 <Button
-                  onClick={() => setIsChangingPassword(true)}
+                  onClick={() => { setSuccess(null); setIsChangingPassword(true) }}
                   className="w-full bg-teal-800 hover:bg-teal-900 text-white font-semibold py-2"
                 >
                   {tr("Parolni almashtirish", "Change Password", "Сменить пароль")}
@@ -172,6 +177,7 @@ export default function ProfilePage() {
                     <Input
                       id="current-password"
                       type="password"
+                      autoComplete="current-password"
                       placeholder={tr("Joriy parolni kiriting", "Enter current password", "Введите текущий пароль")}
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
@@ -187,6 +193,7 @@ export default function ProfilePage() {
                     <Input
                       id="new-password"
                       type="password"
+                      autoComplete="new-password"
                       placeholder={tr("Yangi parol (kamida 6 belgi)", "Enter new password (min. 6 characters)", "Новый пароль (от 6 символов)")}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
@@ -202,6 +209,7 @@ export default function ProfilePage() {
                     <Input
                       id="confirm-password"
                       type="password"
+                      autoComplete="new-password"
                       placeholder={tr("Yangi parolni qayta kiriting", "Confirm new password", "Повторите новый пароль")}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
@@ -211,14 +219,8 @@ export default function ProfilePage() {
                   </div>
 
                   {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+                    <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
                       {error}
-                    </div>
-                  )}
-
-                  {success && (
-                    <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
-                      {success}
                     </div>
                   )}
 

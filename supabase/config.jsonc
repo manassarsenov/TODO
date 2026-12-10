@@ -6,6 +6,9 @@
       "https://mycalendartodo.vercel.app/auth/callback",
       "https://todo-app-five-sigma-96.vercel.app/auth/callback",
       "http://localhost:3000/auth/callback"
-    ]
+    ],
+    "email": {
+      "require_current_password": true
+    }
   }
 }

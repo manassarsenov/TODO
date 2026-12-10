@@ -130,34 +130,46 @@
   background: #edf4ef;
 }
 .language-picker {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  min-height: 40px;
+  gap: 6px;
+  padding-inline: 9px;
+  border-radius: 9px;
   color: #31564c;
   white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
 }
 .language-picker svg {
-  margin-inline-end: 5px;
   flex: none;
 }
-.language-picker a {
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 13px;
+.language-picker:hover,
+.language-picker[data-state=open] {
+  background: #e2ece3;
 }
-.language-picker a:hover {
-  background: #e7eee7;
-}
-.language-picker a[aria-current=true] {
-  background: #dbe9df;
-  color: #174d42;
-  font-weight: 650;
-}
-.language-picker a:focus-visible {
+.language-picker:focus-visible {
   outline: 2px solid #195949;
   outline-offset: 2px;
 }
 .language-code {
   display: none;
+}
+.language-options {
+  border: 0;
+  border-radius: 10px;
+  padding: 4px;
+  background: #fbfcf8;
+  color: #193f35;
+  box-shadow: 0 8px 32px #193f3533;
+}
+.language-options [role=menuitemradio] {
+  min-height: 36px;
+}
+.language-options [role=menuitemradio][data-highlighted] {
+  background: #e2ece3;
+  color: #193f35;
 }
 .entry{display:grid;grid-template-columns:minmax(0,480px) minmax(300px,420px);justify-content:center;align-items:center;gap:clamp(32px,8vw,132px);padding:48px 6vw;min-height:calc(100svh - 48px);background:radial-gradient(ellipse at 14% 80%,#dcece1,transparent 65%),#f3f6ed;color:#183e34}.entry .intro h1{font-size:clamp(42px,6.3vw,88px);letter-spacing:-.055em;line-height:1.02;font-weight:680;margin:24px 0 16px}.intro p{max-width:38ch;font-size:18px;line-height:1.55;color:#456054}.entry [data-slot=card]{box-shadow:0 12px 48px #264e3812;border:1px solid #d8e1d6}.entry input{background:white}.entry button[type=submit]{background:#f6cb61;color:#243f31}.entry button[type=submit]:hover{background:#edbc42}@media(max-width:760px){.entry{grid-template-columns:minmax(0,430px);align-content:start;gap:24px;padding:28px 16px}.entry .intro h1{margin:12px 0;font-size:40px}.entry .intro img{width:36px;height:36px}.intro p{font-size:16px}}

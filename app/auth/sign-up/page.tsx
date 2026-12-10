@@ -103,6 +103,7 @@ export default function SignUpPage() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="new-password"
                 placeholder={tr("Kamida 6 ta belgi", "At least 6 characters", "Не менее 6 символов")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -117,6 +118,7 @@ export default function SignUpPage() {
               <Input
                 id="confirm-password"
                 type="password"
+                autoComplete="new-password"
                 placeholder={tr("Parolni qayta kiriting", "Confirm your password", "Введите пароль ещё раз")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
