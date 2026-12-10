@@ -5,10 +5,19 @@
     "additional_redirect_urls": [
       "https://mycalendartodo.vercel.app/auth/callback",
       "https://todo-app-five-sigma-96.vercel.app/auth/callback",
-      "http://localhost:3000/auth/callback"
+      "http://localhost:3000/auth/callback",
+      "https://mycalendartodo.vercel.app/auth/reset-password",
+      "https://todo-app-five-sigma-96.vercel.app/auth/reset-password",
+      "http://localhost:3000/auth/reset-password"
     ],
     "email": {
-      "require_current_password": true
+      "require_current_password": true,
+      "template": {
+        "recovery": {
+          "subject": "Reset your TODO password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      }
     }
   }
 }

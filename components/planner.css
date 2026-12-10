@@ -450,3 +450,90 @@
     display: inline;
   }
 }
+
+.calendar-view {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 9px;
+  background: #dfeae1;
+}
+.calendar-view button {
+  border-radius: 7px;
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 14px;
+}
+.calendar-view button[aria-pressed=true] {
+  background: #fbfcf8;
+  font-weight: 650;
+}
+.month-board .week {
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(95px, 1fr);
+}
+.month-weekday {
+  padding: 8px;
+  background: var(--planner-tint);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+.month-board .weekday-long,
+.month-board .weekday-short,
+.day-marker {
+  display: none;
+}
+.month-board .date {
+  min-height: 36px;
+  padding-block: 5px;
+}
+.month-board .date b {
+  font-size: 17px;
+}
+.month-board .outside-month .date:not([aria-pressed=true]) {
+  color: #64776c;
+}
+.month-board .outside-month {
+  background: #f3f5ef;
+}
+.month-board .cards {
+  padding: 5px;
+}
+@media (max-width: 760px) {
+  .planner-toolbar {
+    flex-wrap: wrap;
+  }
+  .planner-toolbar .period {
+    flex: 1;
+  }
+  .calendar-view button {
+    padding-inline: 7px;
+  }
+  .month-board .week {
+    grid-auto-rows: auto;
+  }
+  .month-board .date {
+    position: relative;
+    min-height: 40px;
+  }
+  .month-board .day-marker {
+    display: block;
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+@media (max-width: 480px) {
+  .planner-toolbar .calendar-view {
+    order: 3;
+    width: 100%;
+  }
+  .planner-toolbar .calendar-view button {
+    flex: 1;
+  }
+}

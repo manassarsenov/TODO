@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
-import { addDays, addWeeks, format, startOfWeek } from 'date-fns'
+import { addDays, addMonths, addWeeks, eachDayOfInterval, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from 'date-fns'
 import { CalendarCheck, Check, ChevronLeft, ChevronRight, LogOut, Plus, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { LanguagePicker, useLanguage } from '@/components/language'
@@ -15,6 +15,7 @@ type Task = { id: string; title: string; description: string | null; due_date: s
 
 export default function Dashboard() {
   const { lang, tr } = useLanguage()
+  const [view, setView] = useState<'week' | 'month'>('week')
   const [day, select] = useState(() => new Date())
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
@@ -26,6 +27,14 @@ export default function Dashboard() {
   )
   const start = startOfWeek(day, { weekStartsOn: 1 })
   const week = Array.from({ length: 7 }, (_, i) => addDays(start, i))
+  const month = eachDayOfInterval({
+    start: startOfWeek(startOfMonth(day), { weekStartsOn: 1 }),
+    end: endOfWeek(endOfMonth(day), { weekStartsOn: 1 }),
+  })
+  const calendarDays = view === 'month' ? month : week
+  function movePeriod(step: number) {
+    select(view === 'month' ? addMonths(day, step) : addWeeks(day, step))
+  }
   const activeDate = dateKey(day)
   const activeTasks = tasks.filter(task => task.due_date === activeDate)
   const unscheduled = tasks.filter(task => !task.due_date)
@@ -127,13 +136,17 @@ export default function Dashboard() {
 
       <div className="planner-toolbar">
         <div className="period">
-          <button type="button" className="planner-icon-button" aria-label={tr('Oldingi hafta', 'Previous week', 'Предыдущая неделя')} onClick={() => select(addWeeks(day, -1))}>
+          <button type="button" className="planner-icon-button" aria-label={tr('Oldingi davr', 'Previous period', 'Предыдущий период')} onClick={() => movePeriod(-1)}>
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           <strong aria-live="polite">{months[day.getMonth()]} {day.getFullYear()}</strong>
-          <button type="button" className="planner-icon-button" aria-label={tr('Keyingi hafta', 'Next week', 'Следующая неделя')} onClick={() => select(addWeeks(day, 1))}>
+          <button type="button" className="planner-icon-button" aria-label={tr('Keyingi davr', 'Next period', 'Следующий период')} onClick={() => movePeriod(1)}>
             <ChevronRight size={20} aria-hidden="true" />
           </button>
+        </div>
+        <div className="calendar-view" role="group" aria-label={tr('Kalendar ko‘rinishi', 'Calendar view', 'Вид календаря')}>
+          <button type="button" aria-pressed={view === 'week'} onClick={() => setView('week')}>{tr('Hafta', 'Week', 'Неделя')}</button>
+          <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')}>{tr('Oy', 'Month', 'Месяц')}</button>
         </div>
         <button type="button" className="gold" onClick={() => edit('new')}>
           <Plus size={18} aria-hidden="true" />{tr('Vazifa', 'Task', 'Задача')}
@@ -146,7 +159,7 @@ export default function Dashboard() {
         </p>
       )}
 
-      <div className="board">
+      <div className={view === 'month' ? 'board month-board' : 'board'}>
         <aside aria-label={tr('Oylar', 'Months', 'Месяцы')}>
           {months.map((month, i) => (
             <button type="button" key={month} aria-pressed={i === day.getMonth()} onClick={() => select(new Date(day.getFullYear(), i, 1))}>
@@ -155,16 +168,22 @@ export default function Dashboard() {
           ))}
         </aside>
         <div className="week">
-          {week.map(date => {
+          {view === 'month' && week.map(date => (
+            <span className="month-weekday" key={dateKey(date)}>{date.toLocaleDateString(lang, { weekday: 'short' })}</span>
+          ))}
+          {calendarDays.map(date => {
             const id = dateKey(date)
+            const dayTasks = tasks.filter(task => task.due_date === id)
+            const classes = [activeDate === id && 'chosen', date.getMonth() !== day.getMonth() && 'outside-month'].filter(Boolean).join(' ')
             return (
-              <section key={id} className={activeDate === id ? 'chosen' : ''}>
+              <section key={id} className={classes}>
                 <button type="button" className="date" aria-label={fullDate.format(date)} aria-pressed={activeDate === id} onClick={() => select(date)}>
                   <span className="weekday-long">{date.toLocaleDateString(lang, { weekday: 'long' })}</span>
                   <span className="weekday-short">{date.toLocaleDateString(lang, { weekday: 'short' })}</span>
                   <b>{date.getDate()}</b>
+                  {dayTasks.length > 0 && <span className="day-marker" aria-hidden="true" />}
                 </button>
-                <div className="cards">{tasks.filter(task => task.due_date === id).map(card)}</div>
+                <div className="cards">{dayTasks.map(card)}</div>
               </section>
             )
           })}
