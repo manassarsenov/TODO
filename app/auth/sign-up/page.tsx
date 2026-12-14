@@ -40,6 +40,11 @@ export default function SignUpPage() {
       return
     }
 
+    if (new TextEncoder().encode(password).length > 72) {
+      setError(tr('Parol 72 baytdan oshmasligi kerak.', 'Password must be at most 72 bytes.', 'Пароль должен занимать не более 72 байт.'))
+      return
+    }
+
     if (!supabaseReady) {
       setError(tr("Xizmat vaqtincha sozlanmagan", "Supabase is not configured. Please check environment variables.", "Сервис временно не настроен"))
       return
@@ -62,7 +67,9 @@ export default function SignUpPage() {
       })
 
       if (signUpError) {
-        setError(signUpError.message)
+        setError(signUpError.status === 429
+          ? tr('Tasdiqlash xatlari limiti tugadi. Keyinroq urinib ko‘ring.', 'Email sending limit reached. Try again later.', 'Достигнут лимит отправки писем. Попробуйте позже.')
+          : signUpError.message)
         setIsLoading(false)
         return
       }

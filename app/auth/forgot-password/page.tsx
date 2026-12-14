@@ -3,13 +3,14 @@
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useLanguage } from '@/components/language'
+import { isAuthError } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 export default function ForgotPassword() {
   const { tr } = useLanguage()
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'limited' | 'error'>('idle')
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -21,8 +22,8 @@ export default function ForgotPassword() {
       })
       if (error) throw error
       setStatus('sent')
-    } catch {
-      setStatus('error')
+    } catch (error) {
+      setStatus(isAuthError(error) && error.status === 429 ? 'limited' : 'error')
     }
   }
 
@@ -35,6 +36,7 @@ export default function ForgotPassword() {
         <Button disabled={status === 'sending'}>{tr('Tiklash havolasini yuborish', 'Send reset link', 'Отправить ссылку')}</Button>
       </form>
       {status === 'sent' && <p role="status">{tr('Agar bu email ro‘yxatdan o‘tgan bo‘lsa, tiklash havolasi yuboriladi.', 'If an account uses this address, a reset link will be sent.', 'Если аккаунт с этой почтой существует, мы отправим ссылку.')}</p>}
+      {status === 'limited' && <p role="alert">{tr('Tiklash xatlari limiti tugadi. Keyinroq urinib ko‘ring.', 'Email sending limit reached. Try again later.', 'Достигнут лимит отправки писем. Попробуйте позже.')}</p>}
       {status === 'error' && <p role="alert">{tr('Xat yuborilmadi. Keyinroq qayta urinib ko‘ring.', 'Could not send the email. Try again later.', 'Не удалось отправить письмо. Попробуйте позже.')}</p>}
       <Link className="underline" href="/">{tr('Kirishga qaytish', 'Back to sign in', 'Вернуться ко входу')}</Link>
     </main>

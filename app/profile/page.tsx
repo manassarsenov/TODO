@@ -64,6 +64,11 @@ export default function ProfilePage() {
       return
     }
 
+    if (new TextEncoder().encode(newPassword).length > 72) {
+      setError(tr('Parol 72 baytdan oshmasligi kerak.', 'Password must be at most 72 bytes.', 'Пароль должен занимать не более 72 байт.'))
+      return
+    }
+
     if (currentPassword === newPassword) {
       setError(tr("Boshqa parol tanlang", "New password must be different from current password", "Новый пароль должен отличаться от текущего"))
       return
@@ -80,7 +85,7 @@ export default function ProfilePage() {
       })
 
       if (updateError) {
-        setError(updateError.code === 'reauthentication_not_valid' || updateError.code === 'invalid_credentials'
+        setError(updateError.code === 'reauthentication_not_valid' || updateError.code === 'invalid_credentials' || /current password/i.test(updateError.message)
           ? tr('Joriy parol noto‘g‘ri.', 'Incorrect current password.', 'Неверный текущий пароль.')
           : updateError.message)
       } else {
