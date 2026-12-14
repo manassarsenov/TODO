@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import Integrations from '@/components/integrations'
 
 export default function ProfilePage() {
   const { lang, tr } = useLanguage()
@@ -150,6 +151,8 @@ export default function ProfilePage() {
               </div>
             </CardContent>
           </Card>
+
+          <Integrations />
 
           {/* Change Password */}
           <Card className="shadow-lg border border-gray-100">

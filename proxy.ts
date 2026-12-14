@@ -11,6 +11,10 @@ export async function proxy(request: NextRequest) {
       return NextResponse.json({ error: 'JSON required' }, { status: 415 })
     }
   }
+  // The task handlers authenticate independently, including refreshed cookies.
+  if (request.nextUrl.pathname === '/api/todos' || request.nextUrl.pathname.startsWith('/api/todos/')) {
+    return NextResponse.next()
+  }
   const lang = request.nextUrl.searchParams.get('lang')
   if (lang === 'uz' || lang === 'en' || lang === 'ru') {
     request.cookies.set('language', lang)

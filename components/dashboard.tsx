@@ -12,6 +12,7 @@ import './planner.css'
 
 const dateKey = (day: Date) => format(day, 'yyyy-MM-dd')
 type Task = { id: string; title: string; description: string | null; due_date: string | null; completed: boolean }
+type Draft = Pick<Task, 'title' | 'description' | 'due_date'> & { completed?: boolean }
 
 export default function Dashboard() {
   const { lang, tr } = useLanguage()
@@ -21,6 +22,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<'load' | 'save' | null>(null)
   const [busy, setBusy] = useState(false)
+  const [draft, setDraft] = useState<Partial<Draft>>({})
   const [editor, edit] = useState<Task | 'new' | null>(null)
   const months = Array.from({ length: 12 }, (_, i) =>
     new Date(day.getFullYear(), i, 1).toLocaleString(lang, { month: 'long' }),
@@ -50,10 +52,21 @@ export default function Dashboard() {
       .finally(() => setLoading(false))
   }, [])
 
-  async function change(method: 'POST' | 'PATCH' | 'DELETE', id?: string, fields?: object) {
+  async function change(method: 'POST' | 'PATCH' | 'DELETE', id?: string, fields?: Partial<Draft>) {
     if (busy) return
     setBusy(true)
     setError(null)
+    const optimistic: Task | null = method === 'POST' && fields?.title ? {
+      id: 'pending-' + crypto.randomUUID(),
+      title: fields.title,
+      description: fields.description ?? null,
+      due_date: fields.due_date ?? null,
+      completed: false,
+    } : null
+    if (optimistic) {
+      edit(null)
+      setTasks(list => [...list, optimistic])
+    }
     try {
       const response = await fetch(id ? '/api/todos/' + id : '/api/todos', {
         method,
@@ -65,10 +78,19 @@ export default function Dashboard() {
         setTasks(list => list.filter(task => task.id !== id))
       } else {
         const saved: Task = await response.json()
-        setTasks(list => method === 'POST' ? [...list, saved] : list.map(task => task.id === id ? saved : task))
+        setTasks(list => {
+          if (optimistic) return list.map(task => task.id === optimistic.id ? saved : task)
+          if (method === 'POST') return [...list, saved]
+          return list.map(task => task.id === id ? saved : task)
+        })
       }
       edit(null)
     } catch {
+      if (optimistic) {
+        setTasks(list => list.filter(task => task.id !== optimistic.id))
+        setDraft(optimistic)
+        edit('new')
+      }
       setError('save')
     } finally {
       setBusy(false)
@@ -88,7 +110,7 @@ export default function Dashboard() {
         >
           {task.completed && <Check size={13} aria-hidden="true" />}
         </button>
-        <button type="button" className={task.completed ? 'done' : ''} onClick={() => edit(task)}>
+        <button type="button" disabled={busy} className={task.completed ? 'done' : ''} onClick={() => edit(task)}>
           {task.title}
         </button>
       </div>
@@ -100,9 +122,9 @@ export default function Dashboard() {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     change(selected ? 'PATCH' : 'POST', selected?.id, {
-      title: data.get('title'),
-      description: data.get('description') || null,
-      due_date: data.get('date') || null,
+      title: String(data.get('title') ?? '').trim(),
+      description: String(data.get('description') ?? '') || null,
+      due_date: String(data.get('date') ?? '') || null,
     })
   }
 
@@ -148,7 +170,7 @@ export default function Dashboard() {
           <button type="button" aria-pressed={view === 'week'} onClick={() => setView('week')}>{tr('Hafta', 'Week', 'Неделя')}</button>
           <button type="button" aria-pressed={view === 'month'} onClick={() => setView('month')}>{tr('Oy', 'Month', 'Месяц')}</button>
         </div>
-        <button type="button" className="gold" onClick={() => edit('new')}>
+        <button type="button" className="gold" disabled={loading || busy} onClick={() => { setDraft({}); setError(null); edit('new') }}>
           <Plus size={18} aria-hidden="true" />{tr('Vazifa', 'Task', 'Задача')}
         </button>
       </div>
@@ -209,9 +231,9 @@ export default function Dashboard() {
           <DialogTitle>{selected ? tr('Vazifani tahrirlash', 'Edit task', 'Изменить задачу') : tr('Yangi vazifa', 'New task', 'Новая задача')}</DialogTitle>
           <DialogDescription>{tr('Vazifa nomi va sanasini kiriting.', 'Enter a title and choose a date.', 'Введите название и выберите дату.')}</DialogDescription>
           <form className="task-form" onSubmit={saveTask}>
-            <label>{tr('Nomi', 'Title', 'Название')}<input autoFocus required name="title" maxLength={300} defaultValue={selected?.title} /></label>
-            <label>{tr('Sana', 'Date', 'Дата')}<input type="date" name="date" defaultValue={selected ? selected.due_date ?? '' : activeDate} /></label>
-            <label>{tr('Izoh', 'Notes', 'Заметки')}<textarea name="description" maxLength={8000} defaultValue={selected?.description ?? ''} /></label>
+            <label>{tr('Nomi', 'Title', 'Название')}<input autoFocus required name="title" maxLength={300} defaultValue={selected?.title ?? draft.title} /></label>
+            <label>{tr('Sana', 'Date', 'Дата')}<input type="date" name="date" defaultValue={selected ? selected.due_date ?? '' : draft.due_date === null ? '' : draft.due_date ?? activeDate} /></label>
+            <label>{tr('Izoh', 'Notes', 'Заметки')}<textarea name="description" maxLength={8000} defaultValue={selected ? selected.description ?? '' : draft.description ?? ''} /></label>
             {error && <p role="alert">{errorMessage}</p>}
             <button disabled={busy} className="gold">{tr('Saqlash', 'Save', 'Сохранить')}</button>
             {selected && (
