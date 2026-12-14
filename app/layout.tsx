@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { localeOf } from '@/lib/locale'
 import { LanguageProvider } from '@/components/language'
+import { TelegramApp } from '@/components/telegram-app'
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -22,7 +23,10 @@ export default async function RootLayout({
   return (
     <html lang={lang} className="scroll-smooth">
       <body className="font-sans antialiased bg-white">
-        <LanguageProvider lang={lang}>{children}</LanguageProvider>
+        <LanguageProvider lang={lang}>
+          <TelegramApp />
+          {children}
+        </LanguageProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

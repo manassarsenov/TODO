@@ -26,15 +26,30 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({})
   const { update_id, message } = parsed.data
   if (message.from.id !== message.chat.id) return NextResponse.json({})
-  const say = (text: string) => NextResponse.json({ method: 'sendMessage', chat_id: message.chat.id, text })
+  const say = (text: string) => NextResponse.json({
+    method: 'sendMessage',
+    chat_id: message.chat.id,
+    text,
+    reply_markup: {
+      keyboard: [[{ text: '📅 Rejalashtirgichni ochish', web_app: { url: origin + '/?telegram=1' } }], [{ text: 'Yordam' }]],
+      resize_keyboard: true,
+      input_field_placeholder: '/add Vazifa nomi',
+    },
+  })
   const text = message.text.trim()
   const [command, ...words] = text.split(/\s+/)
   const content = words.join(' ')
-  const guide = 'Profil orqali Telegram’ni bog‘lang: ' + origin + '/profile\nVazifa: /add Kitob o‘qish\nSana bilan: /add 2026-12-25 Kitob o‘qish'
+  const guide = [
+    '📅 Rejalashtirgichni ochish tugmasi orqali TODO hisobingizga kiring.',
+    'Chatdan tez qo‘shish uchun Profil → Telegram’ni bog‘lash tugmasidan foydalaning.',
+    '',
+    '/add Kitob o‘qish — bugungi vazifa',
+    '/add 2026-12-25 Kitob o‘qish — sana bilan',
+  ].join('\n')
   try {
     if (command === '/start' && /^[A-Za-z0-9_-]{32}$/.test(content)) {
       const [result] = await db`select public.consume_telegram_link(${digest(content)}, ${message.from.id}) as linked`
-      return say(result.linked ? 'Hisobingiz bog‘landi. /add orqali vazifa qo‘shing.' : 'Havola yaroqsiz yoki hisob band. Saytdagi profilni tekshiring.')
+      return say(result.linked ? 'Hisobingiz bog‘landi. Kalendarni oching yoki /add orqali vazifa qo‘shing.' : 'Havola yaroqsiz yoki hisob band. Saytdagi profilni tekshiring.')
     }
     if (command !== '/add') return say(guide)
     const optionalDate = /^\d{4}-\d{2}-\d{2}$/.test(words[0] ?? '') ? words.shift() : undefined
