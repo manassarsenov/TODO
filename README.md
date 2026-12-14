@@ -39,3 +39,20 @@ To learn more, take a look at the following resources:
 1. Yangi Supabase bazasida `supabase/migrations/20261210000100_create_todos.sql` faylini SQL Editor orqali bajaring. Mavjud `todos` jadvali bo‘lsa, avval sxema, grant va RLS qoidalarini migratsiya bilan solishtiring.
 2. Lokal ish uchun `.env.example` faylini `.env.local` nomi bilan nusxalang va Supabase URL hamda public anon key qiymatlarini kiriting. Vercel loyihasida ham shu ikki qiymatni Environment Variables bo‘limiga kiriting.
 3. Next.js preset bilan deploy qiling. Supabase Auth URL Configuration bo‘limida Site URL sifatida Vercel bergan `https://<loyiha>.vercel.app` domenini, Redirect URLs ro‘yxatiga shu domenning `/auth/callback` manzilini kiriting. Lokal sinov uchun `http://localhost:3000/auth/callback` manzilini qo‘shing.
+
+## Telegram tasks
+
+The bot is linked from Profile using a one-time link. In a private chat, use
+`/add Task title` or `/add YYYY-MM-DD Task title`. An omitted date uses today in
+Asia/Tashkent. Use Profile to disconnect the Telegram account.
+
+Deploy the Telegram migration first. Give the database role `todo_telegram` a
+login password and store its TLS connection URL in the server environment as
+`TELEGRAM_DATABASE_URL`. Store the webhook verification secret as
+`TELEGRAM_WEBHOOK_SECRET`. Keep both values out of source control.
+
+After BotFather rotates the bot token, call Telegram's `setWebhook` with the
+new token, the existing webhook URL and the same verification secret.
+The production webhook is
+`https://mycalendartodo.vercel.app/api/integrations/telegram/webhook`.
+The website does not need the bot token to answer webhook requests.
