@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const { lang, tr } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [supabaseReady, setSupabaseReady] = useState(false)
@@ -28,6 +30,7 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setShowPassword(false)
     setIsLoading(true)
     setError(null)
 
@@ -91,17 +94,30 @@ export default function LoginPage() {
 
             <div className="space-y-2">
               <Label htmlFor="password" className="text-sm font-medium">{tr("Parol", "Password", "Пароль")}</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={isLoading}
-                className="w-full"
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                  className="h-11 w-full pe-12"
+                />
+                <button
+                  type="button"
+                  aria-controls="password"
+                  aria-label={showPassword
+                    ? tr('Parolni yashirish', 'Hide password', 'Скрыть пароль')
+                    : tr('Parolni ko‘rsatish', 'Show password', 'Показать пароль')}
+                  onClick={() => setShowPassword(visible => !visible)}
+                  className="absolute inset-y-0 end-0 grid w-11 cursor-pointer place-items-center rounded-md text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-700"
+                >
+                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
 
             <Link href="/auth/forgot-password" className="block text-right text-sm text-teal-800 underline">
